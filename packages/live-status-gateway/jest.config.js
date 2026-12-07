@@ -14,17 +14,24 @@ module.exports = {
 				},
 			},
 		],
+		// nanoid is ESM-only, so transpile it to CJS for jest
+		'^.+\\.(js|mjs)$': [
+			'babel-jest',
+			{ plugins: ['@babel/plugin-transform-modules-commonjs'], babelrc: false, configFile: false },
+		],
 	},
+	transformIgnorePatterns: ['node_modules/(?!(nanoid)/)', '\\.pnp\\.[^\\/]+$'],
 	moduleNameMapper: {
 		// Jest is not happy with esm modules, we need to point it to the source files instead
-		'^@sofie-automation/shared-lib/dist/(.+)\\.js$': '<rootDir>/../shared-lib/src/$1',
-		'^@sofie-automation/shared-lib/dist/(.+)$': '<rootDir>/../shared-lib/src/$1',
-		'^@sofie-automation/server-core-integration$': '<rootDir>/../server-core-integration/src/index.ts',
 		'(.+)\\.js$': '$1',
 	},
 	testMatch: ['**/__tests__/**/*.(spec|test).(ts|js)'],
 	testPathIgnorePatterns: ['integrationTests'],
 	testEnvironment: 'node',
+	testEnvironmentOptions: {
+		// Resolve monorepo packages to their typescript source
+		customExportConditions: ['sofie-source', 'node', 'node-addons'],
+	},
 	// coverageThreshold: {
 	// 	global: {
 	// 		branches: 100,
