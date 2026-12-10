@@ -146,6 +146,13 @@ if (logToDevFile || logPath !== '') {
 	}
 }
 
+if (!isInTestMode()) {
+	process.removeAllListeners('warning')
+	process.on('warning', (warning) => {
+		logger.warn(`Node process warning: ${stringifyError(warning)}`)
+	})
+}
+
 process.on('exit', (code) => {
 	logger.info(`Process exiting with code: ${code}`)
 })

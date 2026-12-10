@@ -60,6 +60,7 @@ export interface LogEntry {
 type LogLineHandler = (msg: LogEntry) => Promise<void>
 type LogTarget = (level: string, args: any[]) => void
 const targets: LogTarget[] = []
+let isInterceptingProcessWarnings = false
 
 /** Intercept all calls to the logger, and pipe the results to logLine */
 export function interceptLogging(threadName: string, logLine: LogLineHandler): void {
@@ -72,4 +73,12 @@ export function interceptLogging(threadName: string, logLine: LogLineHandler): v
 			message,
 		}).catch(console.error)
 	})
+
+	if (!isInterceptingProcessWarnings) {
+		isInterceptingProcessWarnings = true
+		process.removeAllListeners('warning')
+		process.on('warning', (warning) => {
+			logger.warn(`Node process warning: ${stringifyError(warning)}`)
+		})
+	}
 }
