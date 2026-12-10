@@ -65,23 +65,26 @@ export class Connector implements IConnector {
 			this._logger.info('Initialization done')
 			this.initialized = true
 			return
-		} catch (e: any) {
-			this._logger.error('Error during initialization:')
-			this._logger.error(e)
-			this._logger.error(e.stack)
+		} catch (e: unknown) {
+			const errStr = stringifyError(e)
+			this._logger.error(`Error during initialization: ${errStr}`)
 
-			this.initializedError = stringifyError(e)
+			this.initializedError = errStr
 
 			try {
 				if (this.coreHandler) {
-					this.coreHandler.destroy().catch(this._logger.error)
+					this.coreHandler
+						.destroy()
+						.catch((err) => this._logger.error(`Error destroying coreHandler: ${stringifyError(err)}`))
 				}
 				if (this.tsrHandler) {
-					this.tsrHandler.destroy().catch(this._logger.error)
+					this.tsrHandler
+						.destroy()
+						.catch((err) => this._logger.error(`Error destroying tsrHandler: ${stringifyError(err)}`))
 				}
-			} catch (e) {
+			} catch (err) {
 				// Handle the edge case where destroy() throws synchronously:
-				this._logger.error(e)
+				this._logger.error(`Error destroying handlers: ${stringifyError(err)}`)
 			}
 
 			this._logger.info('Shutting down in 10 seconds!')
