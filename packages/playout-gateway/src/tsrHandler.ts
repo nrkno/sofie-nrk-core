@@ -366,16 +366,14 @@ export class TSRHandler {
 			// If the internalDelay is too large, it should be logged as an error,
 			// since something took too long internally.
 
+			const message = fixLog(
+				id,
+				`slowSentCommand: internalDelay=${info.internalDelay}ms, sendDelay=${info.sendDelay}ms, addedDelay=${info.addedDelay}ms`
+			)
 			if (info.internalDelay > 100) {
-				this.logger.error('slowSentCommand', {
-					id,
-					...info,
-				})
+				this.logger.error(message, { context: info })
 			} else {
-				this.logger.warn('slowSentCommand', {
-					id,
-					...info,
-				})
+				this.logger.warn(message, { context: info })
 			}
 		})
 		this.tsr.connectionManager.on('connectionEvent:slowFulfilledCommand', (id, info) => {
@@ -388,9 +386,8 @@ export class TSRHandler {
 			// Note: we don't emit slow fulfilled commands as error, since
 			// the fulfillment of them lies on the device being controlled, not on us.
 
-			this.logger.warn('slowFulfilledCommand', {
-				id,
-				...info,
+			this.logger.warn(fixLog(id, `slowFulfilledCommand: fulfilledDelay=${info.fulfilledDelay}ms`), {
+				context: info,
 			})
 		})
 		this.tsr.connectionManager.on('connectionEvent:commandError', (id, error, context) => {
